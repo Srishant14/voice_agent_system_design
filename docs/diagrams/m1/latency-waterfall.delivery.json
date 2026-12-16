@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d8c3d59c-d617-4c8a-9b0e-2dc6cfe27b02",
+  "status": "current",
+  "command": "deliver",
+  "type": "waterfall",
+  "input": "E:\\ai_system_design_learning1\\docs\\diagrams\\m1\\latency-waterfall.json",
+  "output": "E:\\ai_system_design_learning1\\docs\\diagrams\\m1\\latency-waterfall.html",
+  "specification": {
+    "sha256": "3336200cc47cfecb1d9570a0415f8be4a32b99a569f8bab744e9e739b4ba1c20",
+    "bytes": 1407
+  },
+  "artifact": {
+    "sha256": "bbf8394d03ddc1eb23daf8c22e3e910a5e670ccd59fc79a5911ad1d6cf54eeb9",
+    "bytes": 931300
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "waterfall",
+  "meta": {
+    "title": "SwasthyaDesk M1: Measured End-to-End Voice Turn Waterfall",
+    "output": "docs/diagrams/m1/latency-waterfall.html",
+    "evidence": "measured",
+    "unit": "ms",
+    "quality_profile": "showcase"
+  },
+  "spans": [
+    {
+      "id": "turn_total",
+      "name": "POST /api/v1/voice-turn (Synchronous M1 Total)",
+      "service": "fastapi",
+      "start": 0,
+      "end": 13726.2,
+      "detail": "Serial relay: each stage waits for the prior stage to finish (sample Hinglish turn)."
+    },
+    {
+      "id": "gnani_stt",
+      "name": "1. Gnani Prisma STT (POST /stt/v3)",
+      "service": "gnani-stt",
+      "start": 0,
+      "duration": 1390.1,
+      "parent": "turn_total",
+      "detail": "16 kHz mono WAV upload -> indic-auto transcript."
+    },
+    {
+      "id": "subq_llm",
+      "name": "2. SubQ Savant LLM (subq-savant-1.4, low)",
+      "service": "subq-llm",
+      "start": 1390.1,
+      "duration": 10094.1,
+      "parent": "turn_total",
+      "detail": "247 input / 217 output tokens (reasoning + Devanagari response)."
+    },
+    {
+      "id": "gnani_tts",
+      "name": "3. Gnani Timbre TTS (POST /api/v1/tts/inference)",
+      "service": "gnani-tts",
+      "start": 11484.2,
+      "duration": 2242.0,
+      "parent": "turn_total",
+      "detail": "Full Hindi reply synthesized to 16 kHz WAV audio."
+    }
+  ]
+}

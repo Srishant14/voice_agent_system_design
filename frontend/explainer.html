@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwasthyaDesk — Interactive 3D System Design Explorer</title>
+  <style>
+    :root {
+      --bg: #070d1a; --panel: #0f182c; --border: #223254;
+      --text: #e2e8f0; --muted: #94a3b8; --cyan: #38bdf8;
+      --violet: #a78bfa; --emerald: #34d399; --amber: #fbbf24; --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 22px; background: #0b1324; border-bottom: 1px solid var(--border);
+    }
+    .topbar h1 { margin: 0; font-size: 1.15rem; }
+    .milestones { display: flex; flex-wrap: wrap; gap: 6px; }
+    .m-btn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #142038; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .m-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .m-btn.locked { opacity: 0.5; cursor: not-allowed; }
+    .layout {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px;
+      padding: 16px; max-width: 1440px; margin: 0 auto;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .stage-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .stage-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: #0c1426;
+    }
+    .btn, select.ctrl {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #162442; color: var(--text); font-weight: 600; font-size: 0.82rem; cursor: pointer;
+    }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; }
+    .btn.active { background: #1e3a5f; border-color: #38bdf8; color: #38bdf8; }
+    #viewport3d { width: 100%; height: 470px; position: relative; background: radial-gradient(circle at center, #111f3d 0%, #070d1a 75%); }
+    #svgFallback { display: none; width: 100%; height: 470px; padding: 14px; }
+    .hud {
+      position: absolute; left: 12px; bottom: 10px; font-size: 0.78rem; color: var(--muted);
+      background: rgba(7, 13, 26, 0.82); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: grid; gap: 14px; align-content: start;
+    }
+    .tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); font-weight: 700; }
+    h2 { margin: 4px 0 8px; font-size: 1.15rem; }
+    p, li { color: #cbd5e1; font-size: 0.9rem; line-height: 1.5; margin: 4px 0; }
+    code { background: #091122; padding: 2px 6px; border-radius: 5px; color: var(--emerald); font-size: 0.84rem; }
+    .sliders { display: grid; gap: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .slider-row { display: grid; grid-template-columns: 130px 1fr 70px; align-items: center; gap: 8px; font-size: 0.85rem; }
+    .wf-bar { height: 14px; border-radius: 6px; transition: width 0.2s ease, margin-left 0.2s ease; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .node-chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: #142038; color: var(--text); font-size: 0.8rem; cursor: pointer;
+    }
+    .node-chip.active { border-color: var(--cyan); color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>SwasthyaDesk — 3D Architecture &amp; Latency Explainer</h1>
+      <span style="font-size:0.82rem;color:var(--muted);">Click or drag to stop rotation &amp; inspect calmly • Use Pause / Step / Speed controls anytime</span>
+    </div>
+    <div class="milestones">
+      <button class="m-btn active">M1 Basic Loop</button>
+      <button class="m-btn locked" title="Coming in Milestone 2">M2 Streaming</button>
+      <button class="m-btn locked" title="Coming in Milestone 3">M3 Routing</button>
+      <button class="m-btn locked" title="Coming in Milestone 4">M4 RAG/Agents</button>
+      <button class="m-btn locked" title="Coming in Milestone 5">M5 Guardrails</button>
+      <button class="m-btn locked" title="Coming in Milestone 6">M6 Reliability</button>
+      <button class="m-btn locked" title="Coming in Milestone 7">M7 Evals</button>
+      <button class="m-btn locked" title="Coming in Milestone 8">M8 Scale</button>
+      <a class="btn" href="/" style="text-decoration:none;">← Voice App</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="stage-card">
+      <div class="stage-toolbar">
+        <div class="chip-row" id="nodeChips"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button class="btn primary" id="flowToggleBtn">⏸ Pause Flow</button>
+          <button class="btn" id="stepBtn">⏭ Step Stage</button>
+          <select class="ctrl" id="speedSelect" aria-label="Flow speed">
+            <option value="0.45">0.5x Ultra Slow</option>
+            <option value="1" selected>1x Calm Study</option>
+            <option value="2">2x Brisk</option>
+          </select>
+          <button class="btn" id="spinBtn">▶ Auto-Spin 3D: OFF</button>
+          <button class="btn" id="resetCamBtn">Reset 3D View</button>
+          <button class="btn" id="modeBtn">Switch 2D/3D</button>
+        </div>
+      </div>
+
+      <div id="viewport3d">
+        <div class="hud" id="hudText">3D Calm Mode • Auto-spin stops on click/drag • Scroll to zoom</div>
+      </div>
+
+      <svg id="svgFallback" viewBox="0 0 880 340" aria-label="2D Animated Architecture">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+        </defs>
+        <rect x="240" y="30" width="440" height="280" rx="16" fill="none" stroke="#fb7185" stroke-dasharray="6 5" stroke-width="1.5" />
+        <text x="255" y="54" fill="#fb7185" font-size="12" font-weight="700">SERVER TRUST BOUNDARY (.env secrets stay here)</text>
+        <line x1="170" y1="118" x2="265" y2="118" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)" />
+        <line x1="400" y1="118" x2="495" y2="118" stroke="#38bdf8" stroke-width="3" marker-end="url(#arrow)" />
+        <line x1="565" y1="150" x2="565" y2="210" stroke="#a78bfa" stroke-width="3" marker-end="url(#arrow)" />
+        <line x1="495" y1="242" x2="400" y2="242" stroke="#34d399" stroke-width="3" marker-end="url(#arrow)" />
+        <line x1="265" y1="242" x2="170" y2="242" stroke="#fbbf24" stroke-width="3" marker-end="url(#arrow)" />
+        <g id="svgNodes"></g>
+        <circle id="svgPulse" r="8" fill="#fbbf24" cx="105" cy="118" stroke="#070d1a" stroke-width="2" />
+      </svg>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="tag" id="nodeRole">STAGE INSPECTOR</div>
+        <h2 id="nodeTitle">Click any 3D block</h2>
+        <p id="nodePlain"></p>
+        <p><strong>Code path:</strong> <code id="nodeCode"></code></p>
+        <p><strong>Wire format:</strong> <span id="nodeWire" style="color:var(--amber);"></span></p>
+        <p><strong>Trust &amp; failure mode:</strong> <span id="nodeRisk"></span></p>
+      </div>
+
+      <div class="sliders">
+        <div class="tag">M1 Synchronous Waterfall Simulator (Baseline measured live: 7,141 ms total)</div>
+        <div class="slider-row">
+          <span>1. Gnani STT</span>
+          <input type="range" id="sStt" min="150" max="2000" value="808" />
+          <span id="vStt">808 ms</span>
+        </div>
+        <div class="slider-row">
+          <span>2. SubQ LLM</span>
+          <input type="range" id="sLlm" min="300" max="6000" value="4706" />
+          <span id="vLlm">4706 ms</span>
+        </div>
+        <div class="slider-row">
+          <span>3. Gnani TTS</span>
+          <input type="range" id="sTts" min="150" max="2500" value="1627" />
+          <span id="vTts">1627 ms</span>
+        </div>
+        <div style="background:#091122;padding:10px;border-radius:10px;display:grid;gap:6px;">
+          <div class="wf-bar" id="wfStt" style="background:#38bdf8;"></div>
+          <div class="wf-bar" id="wfLlm" style="background:#a78bfa;"></div>
+          <div class="wf-bar" id="wfTts" style="background:#34d399;"></div>
+          <div style="font-size:0.86rem;color:var(--amber);" id="wfTotalText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/three.min.js"></script>
+  <script>
+    const STAGES = [
+      {
+        id: "mic", title: "1. Chrome Mic & WAV Framing", role: "BROWSER EDGE", color: 0x38bdf8, pos: [-5.2, 1.3, 0], svg: [40, 88],
+        plain: "Captures built-in laptop mic audio with browser echoCancellation & resamples to 16 kHz mono 16-bit PCM WAV.",
+        code: "frontend/app.js -> encodeWav16kMono()",
+        wire: "16 kHz, 16-bit signed PCM WAV (32 KB/sec)",
+        risk: "Must NOT hold any API key. Sending raw WebM/Opus breaks PCM-only STT paths; M2 upgrades this to live streaming frames."
+      },
+      {
+        id: "proxy", title: "2. FastAPI Backend Proxy", role: "TRUST BOUNDARY", color: 0xfb7185, pos: [-1.8, 1.3, 0], svg: [270, 88],
+        plain: "Receives uploaded WAV clip, loads rotated .env secrets via Pydantic Settings, and orchestrates the stateless M1 turn.",
+        code: "app/main.py -> voice_turn() & app/pipeline.py",
+        wire: "HTTP multipart/form-data -> JSON {transcript, reply_text, audio_base64, metrics}",
+        risk: "Browsers cannot send X-API-Key-ID cleanly and would leak keys; 5 MB clip cap prevents DoS."
+      },
+      {
+        id: "stt", title: "3. Gnani Prisma STT", role: "SPEECH-TO-TEXT", color: 0x38bdf8, pos: [1.8, 1.3, 0], svg: [500, 88],
+        plain: "Transcribes English, Hindi, or Hinglish code-mixed speech (`output_style=codemix`) into text (~808 ms measured live).",
+        code: "app/speech.py -> GnaniSTT.transcribe()",
+        wire: "POST https://api.vachana.ai/stt/v3 (X-API-Key-ID header)",
+        risk: "REST STT caps at 30s and waits for full clip before returning. M2 swaps to wss://api.vachana.ai/stt/v3/stream."
+      },
+      {
+        id: "llm", title: "4. SubQ Savant LLM", role: "REASONING BRAIN (M1 ONLY)", color: 0xa78bfa, pos: [5.0, 0.0, 0], svg: [500, 212],
+        plain: "Generates short spoken SwasthyaDesk answers (`subq-savant-1.4`, `reasoning_effort=low`, `max_tokens=700`, ~4.7 s measured).",
+        code: "app/llm.py -> SubQLLM.generate()",
+        wire: "POST https://api.subq.ai/v1/chat/completions (OpenAI SDK)",
+        risk: "Always-on reasoning shares max_tokens with Indic output; M3 introduces L0-L3 routing to Gemini Flash-Lite + local Laya."
+      },
+      {
+        id: "tts", title: "5. Gnani Timbre TTS", role: "TEXT-TO-SPEECH", color: 0x34d399, pos: [1.8, -1.5, 0], svg: [270, 212],
+        plain: "Converts short spoken response text into natural Indian-accented WAV audio (~1.63 s measured live).",
+        code: "app/speech.py -> GnaniTTS.synthesize()",
+        wire: "POST https://api.vachana.ai/api/v1/tts/inference -> audio/wav bytes",
+        risk: "Waits for full sentence synthesis in M1. M2 uses sentence chunker + SSE/WebSocket streaming TTS."
+      },
+      {
+        id: "speaker", title: "6. Chrome Audio Playback", role: "USER SPEAKER", color: 0xfbbf24, pos: [-3.5, -1.5, 0], svg: [40, 212],
+        plain: "Plays synthesized WAV reply and draws the per-stage measured latency waterfall.",
+        code: "frontend/app.js -> replyAudio.play()",
+        wire: "Base64 WAV data URI + TurnMetrics JSON",
+        risk: "On a built-in laptop mic without headphones, speaker playback causes echo; M2 adds VAD + barge-in gating."
+      }
+    ];
+
+    let activeIdx = 0;
+    let flowPlaying = true;
+    let flowSpeed = 1.0;
+    let autoSpin3d = false; // Calm default: do NOT spin away while reading!
+    let flowProgress = 0;   // Normalized [0..1] across all 6 stages (~14 seconds at 1x)
+    const BASE_LOOP_SECONDS = 14.0;
+
+    function selectStage(idx) {
+      activeIdx = idx;
+      const s = STAGES[idx];
+      document.getElementById("nodeRole").textContent = s.role;
+      document.getElementById("nodeTitle").textContent = s.title;
+      document.getElementById("nodePlain").textContent = s.plain;
+      document.getElementById("nodeCode").textContent = s.code;
+      document.getElementById("nodeWire").textContent = s.wire;
+      document.getElementById("nodeRisk").textContent = s.risk;
+      document.querySelectorAll(".node-chip").forEach((el, i) => el.classList.toggle("active", i === idx));
+    }
+
+    const chipHost = document.getElementById("nodeChips");
+    STAGES.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "node-chip";
+      btn.textContent = s.title.split(". ")[1];
+      btn.onclick = () => {
+        autoSpin3d = false;
+        syncSpinButton();
+        flowProgress = idx / (STAGES.length - 1);
+        selectStage(idx);
+      };
+      chipHost.appendChild(btn);
+    });
+
+    function updateWaterfall() {
+      const stt = +document.getElementById("sStt").value;
+      const llm = +document.getElementById("sLlm").value;
+      const tts = +document.getElementById("sTts").value;
+      const tot = stt + llm + tts;
+      document.getElementById("vStt").textContent = `${stt} ms`;
+      document.getElementById("vLlm").textContent = `${llm} ms`;
+      document.getElementById("vTts").textContent = `${tts} ms`;
+      document.getElementById("wfStt").style.width = `${(stt / tot) * 100}%`;
+      document.getElementById("wfLlm").style.marginLeft = `${(stt / tot) * 100}%`;
+      document.getElementById("wfLlm").style.width = `${(llm / tot) * 100}%`;
+      document.getElementById("wfTts").style.marginLeft = `${((stt + llm) / tot) * 100}%`;
+      document.getElementById("wfTts").style.width = `${(tts / tot) * 100}%`;
+      document.getElementById("wfTotalText").textContent =
+        `M1 Serial Total = ${tot} ms (wait for ALL 3!). Goal in M2 streaming: < 1200 ms TTFA.`;
+    }
+    ["sStt", "sLlm", "sTts"].forEach((id) => document.getElementById(id).addEventListener("input", updateWaterfall));
+    updateWaterfall();
+
+    const svgGroup = document.getElementById("svgNodes");
+    STAGES.forEach((s, idx) => {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.style.cursor = "pointer";
+      g.onclick = () => {
+        flowPlaying = false;
+        syncFlowButton();
+        flowProgress = idx / (STAGES.length - 1);
+        selectStage(idx);
+      };
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", s.svg[0]); rect.setAttribute("y", s.svg[1]);
+      rect.setAttribute("width", 130); rect.setAttribute("height", 60); rect.setAttribute("rx", 10);
+      rect.setAttribute("fill", "#162442"); rect.setAttribute("stroke", "#" + s.color.toString(16).padStart(6, "0"));
+      rect.setAttribute("stroke-width", "2");
+      const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      txt.setAttribute("x", s.svg[0] + 65); txt.setAttribute("y", s.svg[1] + 34);
+      txt.setAttribute("text-anchor", "middle"); txt.setAttribute("fill", "#e2e8f0"); txt.setAttribute("font-size", "11");
+      txt.textContent = s.title;
+      g.append(rect, txt);
+      svgGroup.appendChild(g);
+    });
+
+    const vp = document.getElementById("viewport3d");
+    const svgEl = document.getElementById("svgFallback");
+    const flowToggleBtn = document.getElementById("flowToggleBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const speedSelect = document.getElementById("speedSelect");
+
+    function syncFlowButton() {
+      flowToggleBtn.textContent = flowPlaying ? "⏸ Pause Flow" : "▶ Play Flow";
+    }
+    function syncSpinButton() {
+      spinBtn.textContent = autoSpin3d ? "⏸ Auto-Spin 3D: ON" : "▶ Auto-Spin 3D: OFF";
+      spinBtn.classList.toggle("active", autoSpin3d);
+    }
+
+    flowToggleBtn.onclick = () => { flowPlaying = !flowPlaying; syncFlowButton(); };
+    speedSelect.onchange = () => { flowSpeed = parseFloat(speedSelect.value) || 1.0; };
+    spinBtn.onclick = () => { autoSpin3d = !autoSpin3d; syncSpinButton(); };
+    document.getElementById("stepBtn").onclick = () => {
+      flowPlaying = false;
+      syncFlowButton();
+      const nextIdx = (activeIdx + 1) % STAGES.length;
+      flowProgress = nextIdx / (STAGES.length - 1);
+      selectStage(nextIdx);
+    };
+
+    let use3d = typeof THREE !== "undefined";
+    function setViewMode(enable3d) {
+      use3d = enable3d && typeof THREE !== "undefined";
+      vp.style.display = use3d ? "block" : "none";
+      svgEl.style.display = use3d ? "none" : "block";
+    }
+    document.getElementById("modeBtn").onclick = () => setViewMode(!use3d);
+
+    const svgPoints = [[105, 118], [335, 118], [565, 118], [565, 242], [335, 242], [105, 242]];
+    let threeCtx = null;
+
+    if (use3d) {
+      try {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, vp.clientWidth / vp.clientHeight, 0.1, 100);
+        camera.position.set(0, 1.8, 11.8);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(vp.clientWidth, vp.clientHeight);
+        vp.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+        const dir = new THREE.DirectionalLight(0x38bdf8, 1.3);
+        dir.position.set(5, 8, 6);
+        scene.add(dir);
+        const grid = new THREE.GridHelper(16, 16, 0x1e293b, 0x111a2e);
+        grid.position.y = -2.6;
+        scene.add(grid);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const boundary = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(8.8, 4.4, 2.2)),
+          new THREE.LineBasicMaterial({ color: 0xfb7185 })
+        );
+        boundary.position.set(1.6, -0.1, 0);
+        group.add(boundary);
+
+        function makeLabelSprite(text) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 360; canvas.height = 72;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "rgba(7, 13, 26, 0.85)";
+          ctx.fillRect(8, 8, 344, 56);
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(8, 8, 344, 56);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 22px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, 180, 36);
+          const tex = new THREE.CanvasTexture(canvas);
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+          sp.scale.set(2.35, 0.48, 1);
+          return sp;
+        }
+
+        const meshes = [];
+        STAGES.forEach((s, idx) => {
+          const geo = new THREE.BoxGeometry(1.9, 1.0, 0.95);
+          const mat = new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.35, metalness: 0.25 });
+          const box = new THREE.Mesh(geo, mat);
+          box.position.set(...s.pos);
+          box.userData.idx = idx;
+          group.add(box);
+          const label = makeLabelSprite(s.title.split(". ")[1]);
+          label.position.set(s.pos[0], s.pos[1] + 0.88, s.pos[2]);
+          group.add(label);
+          meshes.push(box);
+        });
+
+        const pathPts = STAGES.map((s) => new THREE.Vector3(...s.pos));
+        const curve = new THREE.CatmullRomCurve3(pathPts);
+        const tube = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 64, 0.06, 8, false),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+        );
+        group.add(tube);
+
+        const packet = new THREE.Mesh(
+          new THREE.SphereGeometry(0.22, 16, 16),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+        );
+        group.add(packet);
+
+        let dragging = false, prevX = 0, prevY = 0;
+        vp.addEventListener("pointerdown", (e) => {
+          // Clicking or dragging inside 3D immediately stops auto-spin so it never fights the user.
+          autoSpin3d = false;
+          syncSpinButton();
+          dragging = true; prevX = e.clientX; prevY = e.clientY;
+        });
+        window.addEventListener("pointerup", () => { dragging = false; });
+        window.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          group.rotation.y += (e.clientX - prevX) * 0.007;
+          group.rotation.x = Math.max(-0.6, Math.min(0.6, group.rotation.x + (e.clientY - prevY) * 0.005));
+          prevX = e.clientX; prevY = e.clientY;
+        });
+        vp.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          camera.position.z = Math.max(6, Math.min(18, camera.position.z + e.deltaY * 0.01));
+        }, { passive: false });
+
+        const raycaster = new THREE.Raycaster();
+        vp.addEventListener("click", (e) => {
+          autoSpin3d = false;
+          syncSpinButton();
+          const rect = renderer.domElement.getBoundingClientRect();
+          const mouse = new THREE.Vector2(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+          );
+          raycaster.setFromCamera(mouse, camera);
+          const hits = raycaster.intersectObjects(meshes);
+          if (hits.length) selectStage(hits[0].object.userData.idx);
+        });
+
+        document.getElementById("resetCamBtn").onclick = () => {
+          autoSpin3d = false;
+          syncSpinButton();
+          group.rotation.set(0, 0, 0);
+          camera.position.set(0, 1.8, 11.8);
+        };
+
+        window.addEventListener("resize", () => {
+          if (!vp.clientWidth || !vp.clientHeight) return;
+          camera.aspect = vp.clientWidth / vp.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(vp.clientWidth, vp.clientHeight);
+        });
+
+        threeCtx = { renderer, scene, camera, group, curve, packet, meshes };
+      } catch (_err) {
+        setViewMode(false);
+      }
+    } else {
+      setViewMode(false);
+    }
+
+    // Frame-rate independent animation loop (clamped >= 0 so Frame 1 rAF timestamp never goes negative!)
+    let lastTime = null;
+    function tick(now) {
+      if (lastTime === null) lastTime = now;
+      const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+      lastTime = now;
+
+      if (flowPlaying) {
+        flowProgress = (flowProgress + (dt * flowSpeed) / BASE_LOOP_SECONDS) % 1;
+        if (flowProgress < 0) flowProgress += 1;
+      }
+
+      if (use3d && threeCtx) {
+        if (autoSpin3d) threeCtx.group.rotation.y += dt * 0.14;
+        const safeT = Math.max(0, Math.min(1, flowProgress));
+        threeCtx.packet.position.copy(threeCtx.curve.getPoint(safeT));
+        threeCtx.meshes.forEach((m, i) => m.scale.setScalar(i === activeIdx ? 1.15 : 1.0));
+        threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
+      } else {
+        const el = document.getElementById("svgPulse");
+        if (el) {
+          const segFloat = flowProgress * (svgPoints.length - 1);
+          const i = Math.min(Math.floor(segFloat), svgPoints.length - 2);
+          const t = segFloat - i;
+          el.setAttribute("cx", (svgPoints[i][0] + (svgPoints[i + 1][0] - svgPoints[i][0]) * t).toFixed(1));
+          el.setAttribute("cy", (svgPoints[i][1] + (svgPoints[i + 1][1] - svgPoints[i][1]) * t).toFixed(1));
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    syncFlowButton();
+    syncSpinButton();
+    selectStage(0);
+  </script>
+</body>
+</html>

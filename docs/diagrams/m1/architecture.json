@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SwasthyaDesk M1: Synchronous Voice Loop",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "animation": "trace",
+    "views": [
+      {
+        "id": "voice-turn",
+        "label": "Synchronous Voice Turn",
+        "focus": ["chrome_mic", "fastapi", "gnani_stt", "subq_llm", "gnani_tts", "chrome_speaker"],
+        "note": "Follow one full audio clip through STT, SubQ LLM, and TTS in series."
+      },
+      {
+        "id": "trust-boundary",
+        "label": "Secret Trust Boundary",
+        "focus": ["chrome_mic", "env_secrets", "fastapi", "gnani_stt", "subq_llm"],
+        "note": "API keys load solely inside FastAPI and never reach the browser."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "chrome_mic",
+      "type": "frontend",
+      "label": "Chrome Mic",
+      "sublabel": "16 kHz mono WAV",
+      "pos": [40, 260],
+      "size": [150, 66]
+    },
+    {
+      "id": "env_secrets",
+      "type": "security",
+      "label": "Local .env",
+      "sublabel": "GNANI & SUBQ keys",
+      "tag": "gitignored",
+      "pos": [290, 90],
+      "size": [160, 66]
+    },
+    {
+      "id": "fastapi",
+      "type": "backend",
+      "label": "FastAPI Proxy",
+      "sublabel": "VoiceTurnPipeline",
+      "pos": [290, 260],
+      "size": [160, 66]
+    },
+    {
+      "id": "gnani_stt",
+      "type": "external",
+      "label": "Gnani Prisma STT",
+      "sublabel": "POST /stt/v3",
+      "pos": [550, 170],
+      "size": [165, 66]
+    },
+    {
+      "id": "subq_llm",
+      "type": "cloud",
+      "label": "SubQ Savant LLM",
+      "sublabel": "reasoning_effort=low",
+      "pos": [810, 260],
+      "size": [170, 66]
+    },
+    {
+      "id": "gnani_tts",
+      "type": "external",
+      "label": "Gnani Timbre TTS",
+      "sublabel": "POST /api/v1/tts/inference",
+      "pos": [550, 360],
+      "size": [165, 66]
+    },
+    {
+      "id": "chrome_speaker",
+      "type": "frontend",
+      "label": "Chrome Speaker",
+      "sublabel": "Audio + waterfall ms",
+      "pos": [40, 360],
+      "size": [150, 66]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Server Trust Boundary (keys stay out of browser)",
+      "wraps": ["env_secrets", "fastapi"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "mic-to-api",
+      "from": "chrome_mic",
+      "to": "fastapi",
+      "label": "POST WAV clip",
+      "variant": "emphasis"
+    },
+    {
+      "id": "env-to-api",
+      "from": "env_secrets",
+      "to": "fastapi",
+      "label": "SecretStr",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [370, 208]
+    },
+    {
+      "id": "api-to-stt",
+      "from": "fastapi",
+      "to": "gnani_stt",
+      "label": "multipart WAV",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "stt-to-llm",
+      "from": "gnani_stt",
+      "to": "subq_llm",
+      "label": "codemix text",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "llm-to-tts",
+      "from": "subq_llm",
+      "to": "gnani_tts",
+      "label": "short reply",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "tts-to-api",
+      "from": "gnani_tts",
+      "to": "fastapi",
+      "label": "WAV bytes",
+      "fromSide": "left",
+      "toSide": "bottom"
+    },
+    {
+      "id": "api-to-speaker",
+      "from": "fastapi",
+      "to": "chrome_speaker",
+      "label": "JSON + base64 WAV",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "right"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Synchronous M1 Flow",
+      "items": [
+        "Browser resamples mic audio to 16 kHz mono WAV",
+        "STT, SubQ LLM, and TTS run sequentially one after another"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust Boundary",
+      "items": [
+        "GNANI_API_KEY and SUBQ_API_KEY live only in .env",
+        "FastAPI proxies every speech and LLM call server-side"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Why M2 Streams Next",
+      "items": [
+        "M1 latency equals STT + LLM + TTS summed sequentially",
+        "M2 adds WebSocket streaming + barge-in to cut TTFA"
+      ]
+    }
+  ]
+}

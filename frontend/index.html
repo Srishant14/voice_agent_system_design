@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwasthyaDesk — Voice AI (Milestone 1)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111a2e;
+      --border: #233252;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #15223d 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 18px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      border-bottom: 1px solid var(--border); padding-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .nav-btn {
+      background: #1a2744; color: var(--accent); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+    }
+    .nav-btn:hover { border-color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem;
+      padding: 6px 12px; border-radius: 999px; background: #17233b; border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .dot.warn { background: var(--amber); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+    select {
+      background: #0d1628; color: var(--text); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 10px; font-size: 0.95rem;
+    }
+    #pttBtn {
+      flex: 1; min-width: 240px; padding: 16px 22px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: white;
+      font-size: 1rem; font-weight: 700; cursor: pointer; transition: transform 0.1s ease;
+    }
+    #pttBtn.recording { background: linear-gradient(135deg, #e11d48, #be123c); transform: scale(0.99); }
+    #pttBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .meter-track { height: 8px; background: #0a101d; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .meter-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.05s linear; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .msg { font-size: 1rem; line-height: 1.5; min-height: 44px; }
+    .bars { display: grid; gap: 10px; margin-top: 10px; }
+    .bar-row { display: grid; grid-template-columns: 110px 1fr 78px; align-items: center; gap: 10px; font-size: 0.88rem; }
+    .bar-bg { background: #0a101d; height: 12px; border-radius: 999px; overflow: hidden; }
+    .bar-val { height: 100%; width: 0%; border-radius: 999px; transition: width 0.3s ease; }
+    .hint { color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+    audio { width: 100%; margin-top: 12px; }
+    .error { color: var(--rose); font-weight: 600; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>SwasthyaDesk — Milestone 1 Voice Loop</h1>
+        <div class="sub">Clinic Receptionist &amp; Test-Prep Assistant • Single-Turn Stateless Baseline (Multi-turn memory arrives in M4)</div>
+      </div>
+      <a class="nav-btn" href="/explainer">Open Interactive 3D Explainer →</a>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div class="pill"><span class="dot" id="configDot"></span><span id="configText">Checking backend capabilities...</span></div>
+        <div class="pill" id="statusPill">Ready — Hold button or Spacebar to speak</div>
+      </div>
+
+      <div class="controls">
+        <select id="langSelect" aria-label="Language">
+          <option value="indic-auto">Hinglish / Auto (indic-auto)</option>
+          <option value="hi-IN">Hindi (hi-IN)</option>
+          <option value="en-IN">English India (en-IN)</option>
+        </select>
+        <button id="pttBtn">Hold to Speak (or Hold Spacebar)</button>
+        <button class="nav-btn" id="sampleBtn" type="button">▶ Test Sample Clip</button>
+      </div>
+
+      <div class="meter-track"><div class="meter-fill" id="micMeter"></div></div>
+      <div class="error" id="errorBox"></div>
+      <p class="hint">
+        Try a complete single-turn question in English, Hindi, or Hinglish: <em>"Kal subah fasting sugar test ke liye khali pet aana zaroori hai?"</em> (Short-term &amp; long-term memory arrive in Milestone 4.)
+      </p>
+    </section>
+
+    <section class="grid2">
+      <div class="card">
+        <div class="label">You Said (Gnani Prisma STT)</div>
+        <div class="msg" id="transcriptBox">—</div>
+      </div>
+      <div class="card">
+        <div class="label">SwasthyaDesk Reply (SubQ Savant LLM)</div>
+        <div class="msg" id="replyBox">—</div>
+        <audio id="replyAudio" controls></audio>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div class="label" style="margin:0;">Measured M1 Turn Latency (Synchronous Baseline)</div>
+        <span class="hint" id="tokenBadge">Tokens: —</span>
+      </div>
+      <div class="bars">
+        <div class="bar-row"><span>1. Gnani STT</span><div class="bar-bg"><div class="bar-val" id="barStt" style="background:#38bdf8;"></div></div><span id="msStt">— ms</span></div>
+        <div class="bar-row"><span>2. SubQ LLM</span><div class="bar-bg"><div class="bar-val" id="barLlm" style="background:#a78bfa;"></div></div><span id="msLlm">— ms</span></div>
+        <div class="bar-row"><span>3. Gnani TTS</span><div class="bar-bg"><div class="bar-val" id="barTts" style="background:#34d399;"></div></div><span id="msTts">— ms</span></div>
+        <div class="bar-row"><strong>Total Turn</strong><div class="bar-bg"><div class="bar-val" id="barTotal" style="background:#fbbf24;"></div></div><strong id="msTotal">— ms</strong></div>
+      </div>
+    </section>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

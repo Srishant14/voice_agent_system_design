@@ -1,0 +1,38 @@
+# Secrets & local environment (NEVER commit .env!)
+.env
+.env.*
+!.env.example
+
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+
+# Recorded personal voice clips & temp audio (keep sample_data/ only)
+*.wav
+*.pcm
+*.mp3
+*.ogg
+*.webm
+!sample_data/**
+
+# Local databases & logs
+*.db
+*.sqlite
+*.log
+
+# Temporary Archify review/working artifacts (keep final exported diagrams/images only)
+*.visual-check.*
+*.finalize-summary.json
+.archify/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
