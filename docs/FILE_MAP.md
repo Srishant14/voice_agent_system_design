@@ -41,4 +41,4 @@ A complete guide to every file and folder in **SwasthyaDesk**, designed so a lea
 | `docs/milestones/README.md` | Milestone navigation hub (`git checkout <tag>` index for M1–M8) | M1 | Updated per milestone |
 | `docs/milestones/M1/README.md` | Milestone 1 guide, checklist, problems log, and results | M1 | Frozen on M1 tag |
 | `README.md`, `CHECKLIST.md`, `learn.md` | Root overview, Master Checklist (A–G), and living learning guide | M1 | Updated every milestone |
-| `docs/JOURNEY.md`, `docs/RESUME_AND_INTERVIEW.md` | Honest project changelog, resume bullets, pitches, and 15 Q&As | M1 | Updated every milestone |
+| `docs/JOURNEY.md`, `docs/STUDY_QA.md` | Honest engineering changelog & 15 system design study Q&As | M1 | Updated every milestone |

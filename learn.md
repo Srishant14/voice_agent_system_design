@@ -92,7 +92,7 @@ Before adding streaming concurrency, you need a clean, deterministic **baseline*
 > ```
 > *Prerequisites:* Python functions, `async/await` basics ([Real Python Async IO](https://realpython.com/async-io-python/)).
 
-> **How I'd say this in an interview:**  
+> **Explain It Out Loud (2–3 Sentences):**  
 > "In Milestone 1, I deliberately built a synchronous `STT -> LLM -> TTS` baseline with per-stage `perf_counter` instrumentation so I could measure exact stage bottlenecks before adding complexity. That proved how much time serial waiting—especially LLM reasoning latency—adds to Time-to-First-Audio, setting up a clean before/after benchmark for M2 streaming."
 
 ---
@@ -141,7 +141,7 @@ Chrome's `MediaRecorder` outputs compressed `WebM/Opus` containers at `48 kHz` b
 > ```
 > *Prerequisites:* Python `bytes` and `struct.pack` ([Python struct docs](https://docs.python.org/3/library/struct.html)).
 
-> **How I'd say this in an interview:**  
+> **Explain It Out Loud (2–3 Sentences):**  
 > "Instead of shipping compressed browser WebM/Opus and spawning `ffmpeg` on the backend, I resampled mic audio client-side in Web Audio directly to `16 kHz` 16-bit mono WAV (`32 KB/s`). That keeps deployment dependency-free on Windows and guarantees predictable PCM geometry for streaming STT in M2."
 
 ---
@@ -194,7 +194,7 @@ Never hand your house keys to every guest just so they can knock on the fridge. 
 > ```
 > *Prerequisites:* Environment variables and `.gitignore` ([12-Factor Config](https://12factor.net/config)).
 
-> **How I'd say this in an interview:**  
+> **Explain It Out Loud (2–3 Sentences):**  
 > "I enforced a strict server trust boundary where Chrome communicates solely with FastAPI, keeping `GNANI_API_KEY` and `SUBQ_API_KEY` inside Pydantic `SecretStr` settings loaded from `.env`. We backed this with `.gitignore`, pre-commit hooks, and a CI regex secret scanner so credentials can never leak to the client or GitHub."
 
 ---
@@ -245,5 +245,5 @@ Prevents vendor lock-in AND isolates vendor quirks! For example, SubQ's `subq-sa
 > ```
 > *Prerequisites:* Python classes and type hints ([PEP 544 Protocols](https://peps.python.org/pep-0544/)).
 
-> **How I'd say this in an interview:**  
+> **Explain It Out Loud (2–3 Sentences):**  
 > "I decoupled speech and LLM integrations behind minimal `typing.Protocol` contracts so the orchestrator stays vendor-agnostic and trivial to unit-test with deterministic doubles. Reading SubQ's API constraints early—and discovering how shared reasoning tokens plus Indic BPE tokenization ate up a tight `max_tokens=220` budget—let us size `max_tokens=700` cleanly without truncating Hindi answers."

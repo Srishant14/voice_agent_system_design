@@ -14,7 +14,7 @@ git checkout m1-basic-voice-loop
 Recommended reading order for M1:
 1. [README.md](README.md) — Big picture and 5-minute setup.
 2. [docs/milestones/M1/README.md](docs/milestones/M1/README.md) — Goal, step-by-step commands, and real numbers.
-3. [learn.md](learn.md) — Concept explanations with 3-line Python boxes and interview tips.
+3. [learn.md](learn.md) — Concept explanations, 3-line Python summaries, and self-check quizzes.
 4. `app/config.py` → `app/speech.py` → `app/llm.py` → `app/pipeline.py` → `app/main.py`.
 5. `frontend/app.js` and `frontend/explainer.html` (`http://localhost:8000/explainer`).
 

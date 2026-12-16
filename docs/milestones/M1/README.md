@@ -16,7 +16,7 @@
 - [x] Interactive Three.js 3D architecture explorer + 2D SVG fallback + latency simulator (`frontend/explainer.html`)
 - [x] Archify validated showcase diagram + trace animation + Chrome `visual-check` PNGs generated (`docs/diagrams/m1/architecture.html`)
 - [x] Secret scan, Ruff lint/format, and all 6 Pytest unit + E2E smoke tests passing
-- [x] Living docs initialized & updated (`learn.md`, `CHECKLIST.md`, `docs/JOURNEY.md`, `docs/FILE_MAP.md`, `docs/RESUME_AND_INTERVIEW.md`, `docs/adr/0001-*.md`, `docs/adr/0002-*.md`, root `README.md`) and tagged `m1-basic-voice-loop`
+- [x] Living docs initialized & updated (`learn.md`, `CHECKLIST.md`, `docs/JOURNEY.md`, `docs/FILE_MAP.md`, `docs/STUDY_QA.md`, `docs/adr/0001-*.md`, `docs/adr/0002-*.md`, root `README.md`) and tagged `m1-basic-voice-loop`
 - [x] Calm `deltaTime`-normalized 3D & 2D explainer animation with click-to-stop rotation, Pause/Play, Step, and Speed (`0.5x`/`1x`/`2x`) controls
 - [x] Fixed `max_tokens=700` in `SubQLLM` so shared reasoning tokens + Indic scripts do not cut sentences mid-way (stateless M1 boundary preserved; multi-turn memory starts in M4)
 - [x] Live Gnani + SubQ verification passed via `uv run python scripts/check_repo.py --live` with real latencies recorded below
@@ -50,7 +50,7 @@ Keeping Milestone 1 turn-based makes the codebase compact (5 Python files!) and 
 | `scripts/check_repo.py` | `--scan` secret scanner & `--live` `.env` provider probe |
 | `tests/test_m1.py` | 6 unit + deterministic E2E FastAPI smoke tests |
 | `docs/diagrams/m1/*` | Archify validated HTML diagram + trace animation + Chrome screenshots |
-| `docs/adr/0001-*.md`, `0002-*.md`, `README.md`, `learn.md`, `CHECKLIST.md`, `docs/*` | Learning book, ADRs, file map, checklist, journey, interview prep |
+| `docs/adr/0001-*.md`, `0002-*.md`, `README.md`, `learn.md`, `CHECKLIST.md`, `docs/*` | Learning book, ADRs, file map, checklist, journey, study Q&A |
 
 ---
 
@@ -111,7 +111,7 @@ uv run uvicorn app.main:app --reload --port 8000
 
 ## Architecture & Live Latency Visuals
 
-![SwasthyaDesk M1 Archify Diagram](../../diagrams/m1/architecture-dark.png)
+![SwasthyaDesk M1 Editorial Archify Diagram](../../diagrams/m1/architecture-editorial.jpg)
 
 ![SwasthyaDesk M1 Measured Waterfall](../../diagrams/m1/latency-waterfall-dark.svg)
 
@@ -133,12 +133,12 @@ uv run uvicorn app.main:app --reload --port 8000
 
 ---
 
-## Interview Talking Points
+## Key System Design Takeaways
 
-- **Bullet 1:** Built a compact, dependency-inverted FastAPI voice pipeline (`STTProvider`, `LLMProvider`, `TTSProvider`) proxying `16 kHz` Chrome WAV audio to Gnani Prisma/Timbre and SubQ Savant (`m1-basic-voice-loop`).
-- **Bullet 2:** Enforced server-side secret isolation (`SecretStr`, `.gitignore`, pre-commit + CI regex secret scanner) so neither `GNANI_API_KEY` nor `SUBQ_API_KEY` can reach browser JS or Git.
-- **Bullet 3:** Built deterministic mocked E2E smoke tests (`6/6` passing in CI) plus Archify trace blueprints and a Three.js 3D educational explorer.
-- **STAR Story:** *Situation:* Needed a clean baseline bilingual clinic voice bot before adding streaming/routing. *Task:* Build a secret-safe, testable turn loop with SubQ + Gnani without overwhelming learners. *Action:* Resampled audio client-side to `16 kHz` WAV, proxied APIs via FastAPI `Protocol` adapters (`reasoning_effort=low`, `temperature=1`, `max_tokens=700`), and added automated secret-scan CI. *Result:* `6/6` CI tests pass and live sample Hinglish E2E measured **13,463.4 ms** in Chrome (`896.5 ms` STT + `10,603.8 ms` SubQ + `1,963.1 ms` TTS), proving the serial bottleneck M2 will eliminate.
+- **Takeaway 1 (Clean Boundaries):** Keeping `STTProvider`, `LLMProvider`, and `TTSProvider` behind `Protocol` contracts in a compact 5-file backend lets you swap speech or LLM engines later without rewriting the pipeline (`m1-basic-voice-loop`).
+- **Takeaway 2 (Trust Boundaries):** Keeping `GNANI_API_KEY` and `SUBQ_API_KEY` behind FastAPI (`SecretStr`) + `.gitignore` + pre-commit/CI regex secret scanning prevents browser or Git leaks.
+- **Takeaway 3 (Measure First, Optimize Second):** Benchmarking `13.46 s` serial turns in Chrome (`10.6 s` SubQ + `2.86 s` STT/TTS) proves empirically why M2 streaming and M3 fast-tier routing exist.
+- **Case Study Summary:** Starting with a simple stateless `16 kHz` WAV relay gave us deterministic `6/6` offline CI tests, revealed SubQ's `max_tokens` + Indic tokenization quirk (`459` tokens for 3 Hindi sentences), and established an honest serial baseline before adding streaming in M2.
 
 ---
 

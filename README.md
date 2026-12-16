@@ -1,9 +1,9 @@
-# SwasthyaDesk — Real-Time Multilingual Voice AI Assistant
+# SwasthyaDesk — AI System Design Learning Lab (Voice AI)
 
-> **A portfolio-grade, learner-first AI systems engineering project built across 8 transparent milestones.**  
-> **Domain:** Multilingual Clinic Receptionist, Diagnostic Test-Prep & Medication-Safety Helper (English + Hindi + Hinglish).
+> **An open, step-by-step AI system design repository for students learning how real-time voice AI systems work from first principles.**  
+> **Teaching Domain:** Multilingual Clinic Receptionist & Diagnostic Test-Prep Voice Assistant (English + Hindi + Hinglish).
 
-![Status](https://img.shields.io/badge/Milestone-M1%20Complete%20(Code%20%26%20CI)-2563eb)
+![Status](https://img.shields.io/badge/Milestone-M1%20Complete-2563eb)
 ![Python](https://img.shields.io/badge/Python-3.13%20(uv)-3776ab)
 ![License](https://img.shields.io/badge/License-MIT-10b981)
 ![Zero Docker](https://img.shields.io/badge/Local%20Setup-Zero%20Docker%20Required-f59e0b)
@@ -12,7 +12,7 @@
 
 ## Latest Architecture Blueprint (Milestone 1)
 
-![SwasthyaDesk M1 Architecture](docs/diagrams/m1/architecture-dark.png)
+![SwasthyaDesk M1 Editorial Architecture](docs/diagrams/m1/architecture-editorial.jpg)
 
 *Interactive Archify diagrams:* [Architecture (HTML)](docs/diagrams/m1/architecture.html) · [Measured Latency Waterfall (HTML)](docs/diagrams/m1/latency-waterfall.html)  
 *Interactive 3D Student Explorer (Three.js + Waterfall Simulator):* Run the app and open **`http://localhost:8000/explainer`**!
@@ -31,10 +31,10 @@
 
 ## Why This Repo Exists
 
-Most AI tutorials either stop at a 20-line wrapper script or hide everything inside heavy abstractions. **SwasthyaDesk** solves three goals at once:
-1. **Deep Learning:** Every real-time audio/latency/cost/guardrail stage is hand-crafted in clean `< 150`-line modules with plain-English explanations, analogies, experiments, and quizzes in [learn.md](learn.md).
-2. **Honest Portfolio Proof:** Every milestone tracks real problems hit, root causes, before/after measurements (never fabricated), ADRs, and git tags (`m1-basic-voice-loop` → `m8-...`).
-3. **Beginner Friendly:** If you know basic Python and maybe a little LangGraph, you can read the entire M1 codebase in 15 minutes and run it natively on Windows with **zero Docker setup**.
+Most AI tutorials either stop at a 20-line wrapper script or hide everything inside heavy abstractions. **SwasthyaDesk** is built as a hands-on curriculum for students:
+1. **Deep First-Principles Learning:** Every audio, latency, routing, guardrail, and reliability stage is written in small `< 150`-line modules with plain-English explanations, analogies, experiments, and quizzes in [learn.md](learn.md).
+2. **Honest Engineering Measurements:** Every milestone logs real bugs hit, root causes, measured before/after numbers (never fabricated), Architecture Decision Records (`docs/adr/`), and git tags (`m1-basic-voice-loop` → `m8-...`).
+3. **Built for Beginners:** If you know basic Python and maybe a little LangGraph, you can read the entire M1 codebase in 15 minutes and run it natively with **zero Docker setup**.
 
 ---
 
@@ -102,7 +102,7 @@ Then open in Chrome:
 | `frontend/` | `index.html` + `app.js` (Chrome WAV recorder) + `explainer.html` (Three.js 3D) |
 | `scripts/check_repo.py` | `--scan` secret leak guard & `--live` `.env` provider probe |
 | `tests/test_m1.py` | Unit tests + deterministic FastAPI E2E smoke test |
-| `docs/` | Milestones, ADRs, Archify diagrams, `FILE_MAP.md`, `JOURNEY.md`, `RESUME_AND_INTERVIEW.md` |
+| `docs/` | Milestones, ADRs, Archify diagrams, `FILE_MAP.md`, `JOURNEY.md`, `STUDY_QA.md` |
 
 ---
 

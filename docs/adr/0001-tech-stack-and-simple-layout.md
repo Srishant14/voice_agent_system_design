@@ -5,10 +5,10 @@
 
 ## Context
 
-This repository serves three audiences simultaneously:
-1. A CSE (AI & ML) student learning production AI systems engineering.
-2. Internship interviewers evaluating architecture clarity, hygiene, and honesty.
-3. Beginners who know basic Python and small LangGraph flows cloning the repo.
+This repository is designed as an open AI system design learning resource for:
+1. Students learning production AI systems engineering from first principles.
+2. Beginners cloning the repo who know basic Python and small LangGraph workflows.
+3. Contributors studying clean architectural boundaries and engineering trade-offs.
 
 A heavy microservices layout or a React/Vite/TypeScript build chain in Milestone 1 would hide audio framing and network boundaries behind tooling boilerplate.
 

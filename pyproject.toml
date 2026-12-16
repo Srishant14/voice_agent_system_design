@@ -1,7 +1,7 @@
 [project]
 name = "swasthyadesk-voice-ai"
 version = "0.1.0"
-description = "SwasthyaDesk: A learner-first, production-style real-time AI voice assistant built in 8 milestones."
+description = "SwasthyaDesk: An open AI system design learning repository for students (real-time voice AI across 8 milestones)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

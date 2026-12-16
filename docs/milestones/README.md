@@ -1,6 +1,6 @@
 # Milestone Navigation Hub (`docs/milestones/`)
 
-Every milestone in **SwasthyaDesk** follows the exact same clean layout so learners and interviewers can jump straight to any phase without wading through clutter.
+Every milestone in **SwasthyaDesk** follows the exact same clean layout so students and self-learners can jump straight to any phase without wading through clutter.
 
 ## How to Jump to Any Milestone
 
@@ -14,7 +14,7 @@ git checkout main
 
 ## What Every Milestone Folder Contains
 
-- `docs/milestones/MN/README.md` — Goal, checklist, files touched/not touched, copy-paste commands, **measured results table**, problems → fixes log, and interview talking points.
+- `docs/milestones/MN/README.md` — Goal, checklist, files touched/not touched, copy-paste commands, **measured results table**, problems → fixes log, and key system design takeaways.
 - `docs/diagrams/mN/` — Archify validated interactive architecture/waterfall HTML diagrams + clean exported images.
 - `docs/screenshots/mN/` — Real screenshots from browser tests and live latency runs for that milestone.
 - `tests/test_mN.py` — Deterministic offline unit + smoke tests for that milestone.
